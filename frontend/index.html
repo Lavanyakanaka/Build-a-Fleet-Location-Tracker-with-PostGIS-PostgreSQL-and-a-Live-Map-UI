@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fleet Location Tracker</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <h1>Fleet Tracker</h1>
+        <p class="muted">Real-time vehicle telemetry and geofence alerts</p>
+
+        <section>
+          <h2>Nearest Vehicles</h2>
+          <p class="muted">Click a depot marker on the map.</p>
+          <ul id="nearest-results"></ul>
+        </section>
+
+        <section>
+          <h2>Alert History</h2>
+          <ul id="alert-history"></ul>
+        </section>
+      </aside>
+      <main>
+        <div id="map" data-testid="map-container"></div>
+      </main>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

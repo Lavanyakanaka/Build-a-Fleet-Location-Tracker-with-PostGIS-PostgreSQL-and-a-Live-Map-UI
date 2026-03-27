@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: fleet_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fleet_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fleet_password}
+      POSTGRES_DB: ${POSTGRES_DB:-fleet_tracker}
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fleet_user} -d ${POSTGRES_DB:-fleet_tracker}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  api:
+    build:
+      context: ./api
+    container_name: fleet_api
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://fleet_user:fleet_password@db:5432/fleet_tracker}
+      ALERT_POLL_SECONDS: 5
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  simulator:
+    build:
+      context: ./simulator
+    container_name: fleet_simulator
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://fleet_user:fleet_password@db:5432/fleet_tracker}
+      SIMULATOR_INTERVAL_SECONDS: ${SIMULATOR_INTERVAL_SECONDS:-2}
+      SIMULATOR_VEHICLE_COUNT: 50
+      SIMULATOR_MODE: run
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: fleet_frontend
+    depends_on:
+      - api
+    ports:
+      - "${FRONTEND_PORT:-18081}:80"
